@@ -319,9 +319,9 @@ function RepoCard({ repo, onEdit, onDelete }) {
     <div className="repo-card">
       <div className="repo-card-main">
         <div className="repo-card-header">
-          <i className={`bi ${isPrivate ? "bi-lock-fill" : "bi-globe2"} repo-vis-icon`} />
           <span className="repo-name">{repo.name}</span>
           <span className={`repo-badge ${isPrivate ? "badge-private" : "badge-public"}`}>
+            <i className={`bi ${isPrivate ? "bi-lock-fill" : "bi-globe2"}`} />
             {isPrivate ? "Riêng tư" : "Công khai"}
           </span>
         </div>
@@ -367,49 +367,51 @@ function RepoCard({ repo, onEdit, onDelete }) {
 
 function Sidebar({ open, onClose, activePage, onNavigate, username }) {
   const navItems = [
-    { id: "home", icon: "bi-house-door-fill", label: "Home" },
-    { id: "profile", icon: "bi-person-circle", label: "Thông tin tài khoản" },
+    { id: "home",     icon: "bi-house-door-fill",  label: "Home" },
+    { id: "profile",  icon: "bi-person-circle",    label: "Thông tin tài khoản" },
     { id: "security", icon: "bi-shield-lock-fill", label: "Bảo mật" },
   ];
 
   return (
     <>
-      {/* Overlay for mobile */}
       {open && (
         <div className="sidebar-overlay" onClick={onClose} aria-hidden="true" />
       )}
 
       <aside className={`sidebar ${open ? "sidebar--open" : "sidebar--closed"}`}>
-        {/* Sidebar header */}
+        {/* Logo */}
         <div className="sidebar-header">
-          <span className="sidebar-logo">CodeGuard</span>
-          <button
-            className="sidebar-close-btn"
-            onClick={onClose}
-            aria-label="Đóng menu"
-          >
+          <div className="sidebar-logo">
+            <div className="sidebar-logo-icon">
+              <i className="bi bi-shield-shaded" />
+            </div>
+            CodeGuard
+          </div>
+          <button className="sidebar-close-btn" onClick={onClose} aria-label="Đóng menu">
             <i className="bi bi-x-lg" />
           </button>
         </div>
 
-        {/* User info */}
+        {/* User */}
         {username && (
           <div className="sidebar-user">
             <div className="sidebar-avatar">
               <i className="bi bi-person-fill" />
             </div>
-            <span className="sidebar-username">{username}</span>
+            <div className="sidebar-user-info">
+              <span className="sidebar-username">{username}</span>
+              <span className="sidebar-user-label">Tài khoản</span>
+            </div>
           </div>
         )}
 
-        {/* Nav items */}
+        {/* Nav */}
         <nav className="sidebar-nav" aria-label="Điều hướng chính">
+          <span className="sidebar-nav-label">Menu</span>
           {navItems.map((item) => (
             <button
               key={item.id}
-              className={`sidebar-nav-item ${
-                activePage === item.id ? "sidebar-nav-item--active" : ""
-              }`}
+              className={`sidebar-nav-item ${activePage === item.id ? "sidebar-nav-item--active" : ""}`}
               onClick={() => onNavigate(item.id)}
               aria-current={activePage === item.id ? "page" : undefined}
             >
@@ -419,7 +421,7 @@ function Sidebar({ open, onClose, activePage, onNavigate, username }) {
           ))}
         </nav>
 
-        {/* Logout at bottom */}
+        {/* Logout */}
         <div className="sidebar-bottom">
           <button
             className="sidebar-nav-item sidebar-logout"
@@ -632,15 +634,17 @@ function HomePage({ loginData, onLogout }) {
     }
 
     // Home page — repo list
+    const totalRepos   = repos.length;
+    const publicRepos  = repos.filter((r) => !r.is_private).length;
+    const privateRepos = repos.filter((r) => r.is_private).length;
+
     return (
       <div className="home-content">
         {/* Page heading */}
         <div className="page-header">
-          <div>
+          <div className="page-header-left">
             <h1 className="page-title">Repositories</h1>
-            <p className="page-subtitle">
-              Quản lý toàn bộ source code của bạn
-            </p>
+            <p className="page-subtitle">Quản lý toàn bộ source code của bạn</p>
           </div>
           <button
             className="btn btn-primary btn-new-repo"
@@ -651,81 +655,148 @@ function HomePage({ loginData, onLogout }) {
           </button>
         </div>
 
-        {/* Search bar */}
-        <div className="search-wrap">
-          <i className="bi bi-search search-icon" />
-          <input
-            type="search"
-            className="search-input"
-            placeholder="Tìm kiếm repository…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            aria-label="Tìm kiếm repository"
-          />
-          {search && (
-            <button
-              className="search-clear"
-              onClick={() => setSearch("")}
-              aria-label="Xóa tìm kiếm"
-            >
-              <i className="bi bi-x-circle-fill" />
-            </button>
-          )}
-        </div>
+        {/* 2 cột: main + side */}
+        <div className="home-columns">
 
-        {/* Repo list */}
-        {reposLoading ? (
-          <div className="state-box">
-            <span className="spinner spinner--dark" />
-            <span>Đang tải danh sách repository…</span>
-          </div>
-        ) : reposError ? (
-          <div className="state-box state-box--error">
-            <i className="bi bi-exclamation-circle-fill" />
-            <span>{reposError}</span>
-            <button className="btn btn-secondary" onClick={loadRepos}>
-              Thử lại
-            </button>
-          </div>
-        ) : filteredRepos.length === 0 ? (
-          <div className="state-box state-box--empty">
-            {search ? (
-              <>
-                <i className="bi bi-search" />
-                <span>
-                  Không tìm thấy repository nào khớp với &ldquo;{search}&rdquo;
-                </span>
-              </>
-            ) : (
-              <>
-                <i className="bi bi-folder-x" />
-                <span>Bạn chưa có repository nào.</span>
-                <button
-                  className="btn btn-primary"
-                  onClick={() => setRepoModal({ mode: "create" })}
-                >
-                  <i className="bi bi-plus-lg" />
-                  Tạo repository đầu tiên
+          {/* Cột trái — search + repo list */}
+          <div className="home-col-main">
+            {/* Toolbar */}
+            <div className="toolbar">
+              <div className="search-wrap">
+                <i className="bi bi-search search-icon" />
+                <input
+                  type="search"
+                  className="search-input"
+                  placeholder="Tìm kiếm repository…"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  aria-label="Tìm kiếm repository"
+                />
+                {search && (
+                  <button
+                    className="search-clear"
+                    onClick={() => setSearch("")}
+                    aria-label="Xóa tìm kiếm"
+                  >
+                    <i className="bi bi-x-circle-fill" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Repo list */}
+            {reposLoading ? (
+              <div className="state-box">
+                <span className="spinner spinner--dark" />
+                <span>Đang tải danh sách repository…</span>
+              </div>
+            ) : reposError ? (
+              <div className="state-box state-box--error">
+                <i className="bi bi-exclamation-circle-fill" />
+                <span>{reposError}</span>
+                <button className="btn btn-secondary" onClick={loadRepos}>
+                  Thử lại
                 </button>
-              </>
+              </div>
+            ) : filteredRepos.length === 0 ? (
+              <div className="state-box state-box--empty">
+                {search ? (
+                  <>
+                    <i className="bi bi-search" />
+                    <span>Không tìm thấy repository nào khớp với &ldquo;{search}&rdquo;</span>
+                  </>
+                ) : (
+                  <>
+                    <i className="bi bi-folder-x" />
+                    <span>Bạn chưa có repository nào.</span>
+                    <button
+                      className="btn btn-primary"
+                      onClick={() => setRepoModal({ mode: "create" })}
+                    >
+                      <i className="bi bi-plus-lg" />
+                      Tạo repository đầu tiên
+                    </button>
+                  </>
+                )}
+              </div>
+            ) : (
+              <div className="repo-list">
+                <div className="repo-stats">
+                  <span className="repo-count">
+                    <strong>{filteredRepos.length}</strong> repository
+                    {search ? ` khớp với "${search}"` : ""}
+                  </span>
+                </div>
+                {filteredRepos.map((repo) => (
+                  <RepoCard
+                    key={repo.id}
+                    repo={repo}
+                    onEdit={(r) => setRepoModal({ mode: "edit", repo: r })}
+                    onDelete={(r) => setConfirmDelete(r)}
+                  />
+                ))}
+              </div>
             )}
           </div>
-        ) : (
-          <div className="repo-list">
-            <p className="repo-count">
-              {filteredRepos.length} repository
-              {search ? ` khớp với "${search}"` : ""}
-            </p>
-            {filteredRepos.map((repo) => (
-              <RepoCard
-                key={repo.id}
-                repo={repo}
-                onEdit={(r) => setRepoModal({ mode: "edit", repo: r })}
-                onDelete={(r) => setConfirmDelete(r)}
-              />
-            ))}
+
+          {/* Cột phải — stats + quick actions */}
+          <div className="home-col-side">
+
+            {/* Thống kê */}
+            <div className="side-card">
+              <p className="side-card-title">Thống kê</p>
+              <div className="stats-grid">
+                <div className="stat-item stat-item--accent">
+                  <span className="stat-value">{totalRepos}</span>
+                  <span className="stat-label">Tổng repo</span>
+                </div>
+                <div className="stat-item stat-item--green">
+                  <span className="stat-value">{publicRepos}</span>
+                  <span className="stat-label">Công khai</span>
+                </div>
+                <div className="stat-item stat-item--amber">
+                  <span className="stat-value">{privateRepos}</span>
+                  <span className="stat-label">Riêng tư</span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-value">
+                    {totalRepos > 0 ? Math.round((publicRepos / totalRepos) * 100) : 0}%
+                  </span>
+                  <span className="stat-label">Công khai</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Thao tác nhanh */}
+            <div className="side-card">
+              <p className="side-card-title">Thao tác nhanh</p>
+              <div className="quick-actions">
+                <button
+                  className="quick-action-btn"
+                  onClick={() => setRepoModal({ mode: "create" })}
+                >
+                  <i className="bi bi-plus-circle" />
+                  Tạo repository mới
+                </button>
+                <button
+                  className="quick-action-btn"
+                  onClick={() => setSearch("")}
+                >
+                  <i className="bi bi-arrow-clockwise" />
+                  Làm mới danh sách
+                </button>
+                <button
+                  className="quick-action-btn"
+                  onClick={() => loadRepos()}
+                >
+                  <i className="bi bi-cloud-download" />
+                  Tải lại từ server
+                </button>
+              </div>
+            </div>
+
           </div>
-        )}
+        </div>
       </div>
     );
   }
@@ -751,9 +822,11 @@ function HomePage({ loginData, onLogout }) {
             aria-label={sidebarOpen ? "Đóng menu" : "Mở menu"}
             aria-expanded={sidebarOpen}
           >
-            <i className={`bi ${sidebarOpen ? "bi-layout-sidebar-reverse" : "bi-layout-sidebar"}`} />
+            <i className="bi bi-list" />
           </button>
-          <span className="topbar-brand">CodeGuard</span>
+          <span className="topbar-brand">
+            Code<span>Guard</span>
+          </span>
         </header>
 
         {/* Page content */}
