@@ -1,69 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import LoginPage from "./LoginPage";
 import RegisterPage from "./RegisterPage";
+import HomePage from "./HomePage";
 import "./App.css";
-
-function HealthPage({ loginData }) {
-  const [status, setStatus] = useState("idle");
-  const [responseTime, setResponseTime] = useState(null);
-  const [errorMessage, setErrorMessage] = useState("");
-
-  const testApi = async () => {
-    setStatus("loading");
-    setResponseTime(null);
-    setErrorMessage("");
-    const t0 = performance.now();
-    try {
-      const res = await fetch("/api/v1/health", { method: "GET", cache: "no-store" });
-      const data = await res.json();
-      const elapsed = Math.round(performance.now() - t0);
-      if (!res.ok || data.status !== "healthy") throw new Error(`HTTP ${res.status}`);
-      setResponseTime(elapsed);
-      setStatus("success");
-    } catch (err) {
-      setErrorMessage(err.message || "Không thể kết nối API");
-      setStatus("error");
-    }
-  };
-
-  return (
-    <main className="app">
-      <section className="health-card">
-          <p className="welcome-message">
-            Đăng nhập thành công!
-          </p>
-
-        <button
-          className="test-button"
-          onClick={testApi}
-          disabled={status === "loading"}
-        >
-          {status === "loading" ? "Đang kiểm tra…" : "Kiểm tra API"}
-        </button>
-
-        {status === "idle" && (
-          <p className="result neutral">Nhấn nút để kiểm tra backend.</p>
-        )}
-        {status === "loading" && (
-          <p className="result neutral">Đang kết nối tới backend…</p>
-        )}
-        {status === "success" && (
-          <div className="result success">
-            <strong>Kết nối thành công</strong>
-            <p>Trạng thái: OK</p>
-            <p>Thời gian phản hồi: {responseTime} ms</p>
-          </div>
-        )}
-        {status === "error" && (
-          <div className="result error">
-            <strong>Kết nối thất bại</strong>
-            <p>{errorMessage}</p>
-          </div>
-        )}
-      </section>
-    </main>
-  );
-}
 
 /* ─────────────────────────────────────────
    Page transition wrapper
@@ -76,20 +15,18 @@ function PageTransition({ pageKey, children }) {
   useEffect(() => {
     if (pageKey === displayed.key) return;
 
-    // Start exit
     setPhase("out");
     pendingRef.current = { key: pageKey, node: children };
 
     const timer = setTimeout(() => {
       setDisplayed({ key: pendingRef.current.key, node: pendingRef.current.node });
       setPhase("in");
-    }, 260); // match CSS transition duration
+    }, 260);
 
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageKey]);
 
-  // Keep children fresh when phase is "in" and key matches
   useEffect(() => {
     if (phase === "in" && pageKey === displayed.key) {
       setDisplayed({ key: pageKey, node: children });
@@ -115,19 +52,43 @@ function PageTransition({ pageKey, children }) {
    Root App
 ───────────────────────────────────────── */
 function App() {
-  // page: "login" | "register" | "health"
+  // Luôn bắt đầu ở "login", sau đó useEffect check token để redirect sang "home"
   const [page, setPage] = useState("login");
   const [loginData, setLoginData] = useState(null);
 
+  // Sau khi render lần đầu (trang login đã hiện), kiểm tra token
+  // Nếu còn hạn → chuyển thẳng sang home mà không flash màn hình login
+  useEffect(() => {
+    if (localStorage.getItem("access_token")) {
+      setPage("home");
+    }
+  }, []);
+
+  // Guard: nếu người dùng cố truy cập login/register khi đã có token → đẩy về home
+  useEffect(() => {
+    if (localStorage.getItem("access_token") && (page === "login" || page === "register")) {
+      setPage("home");
+    }
+  }, [page]);
+
   function handleLoginSuccess(data) {
     setLoginData(data);
-    setPage("health");
+    setPage("home");
   }
 
   function handleRegisterSuccess() {
+    // Sau khi đăng ký thành công chuyển về login (token chưa có)
     setPage("login");
   }
 
+  function handleLogout() {
+    localStorage.removeItem("access_token");
+    setLoginData(null);
+    setPage("login");
+  }
+
+  // Nếu token tồn tại nhưng loginData chưa có (ví dụ: reload trang),
+  // vẫn hiển thị HomePage; HomePage tự gọi API để lấy dữ liệu.
   const content =
     page === "login" ? (
       <LoginPage
@@ -140,7 +101,7 @@ function App() {
         onGoLogin={() => setPage("login")}
       />
     ) : (
-      <HealthPage loginData={loginData} />
+      <HomePage loginData={loginData} onLogout={handleLogout} />
     );
 
   return (

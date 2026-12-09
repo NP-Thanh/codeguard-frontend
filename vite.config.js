@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-const BACKEND = "http://codeguard-alb-1200091977.ap-southeast-2.elb.amazonaws.com";
+const BACKEND = "http://codeguard-dev-alb-2001220090.ap-southeast-2.elb.amazonaws.com";
 
 export default defineConfig({
   plugins: [react()],
