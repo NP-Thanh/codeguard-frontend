@@ -1,0 +1,427 @@
+/* =============================================
+   ProfileSecurityPages.css
+   Dùng chung cho ProfilePage và SecurityPage
+   ============================================= */
+
+/* ── Shared: căn giữa trang, cố định width không bị kéo theo sidebar ── */
+
+.profile-page,
+.security-page {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;          /* luôn căn giữa phần nội dung còn lại */
+  box-sizing: border-box;
+}
+
+/* ── Shared: loading state ────────────────────────────────────────── */
+
+.profile-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #64748b;
+  font-size: 14.5px;
+  padding: 60px 0;
+  justify-content: center;
+}
+
+/* ── Shared: section title ────────────────────────────────────────── */
+
+.profile-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #94a3b8;
+  margin-bottom: 20px;
+}
+.profile-section-title i { font-size: 14px; color: #1e6fa8; }
+
+/* ── Shared: alert success ────────────────────────────────────────── */
+
+.alert-success {
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+/* ═══════════════════════════════════════════
+   PROFILE PAGE
+   ═══════════════════════════════════════════ */
+
+.profile-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .profile-layout { grid-template-columns: 1fr; }
+}
+
+/* ── Avatar card ────────────────────────────────────────────────── */
+
+.profile-avatar-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 28px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.profile-avatar-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.profile-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1a4a6b 0%, #1e6fa8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44px;
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(30, 111, 168, 0.3);
+}
+
+.profile-active-dot {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 2.5px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.profile-display-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 4px 0 0;
+  letter-spacing: -0.2px;
+}
+
+.profile-display-username {
+  font-size: 13.5px;
+  color: #64748b;
+  font-weight: 500;
+  margin: 0;
+  font-family: "Fira Code", "Cascadia Code", ui-monospace, monospace;
+}
+
+.profile-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-top: 4px;
+}
+
+.badge-admin { background: #fef3c7; color: #92400e; }
+.badge-user  { background: #eff6ff; color: #1a4a6b; }
+
+.profile-status-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status--active  { color: #15803d; }
+.status--active .status-dot  { background: #22c55e; }
+.status--inactive { color: #b91c1c; }
+.status--inactive .status-dot { background: #ef4444; }
+
+/* ── Info card ──────────────────────────────────────────────────── */
+
+.profile-info-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 24px 28px;
+}
+
+.profile-fields {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.profile-field {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  align-items: center;
+  min-height: 52px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  gap: 12px;
+}
+.profile-field:last-child { border-bottom: none; }
+.profile-field:nth-child(even) { background: #f8fafc; }
+
+.profile-field-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+  flex-shrink: 0;
+}
+.profile-field-label i { font-size: 13px; color: #94a3b8; flex-shrink: 0; }
+
+.profile-field-value {
+  font-size: 14.5px;
+  color: #0f172a;
+  font-weight: 500;
+  word-break: break-all;
+}
+.profile-field-value--mono {
+  font-family: "Fira Code", "Cascadia Code", ui-monospace, monospace;
+  font-size: 14px;
+  color: #1a4a6b;
+}
+
+.profile-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  color: #64748b;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  line-height: 1.6;
+}
+.profile-note i        { color: #93c5fd; font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.profile-note strong   { color: #1a4a6b; }
+
+/* Link bấm trong profile note */
+.profile-note-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  color: #1e6fa8;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.15s;
+}
+.profile-note-link:hover { color: #1a4a6b; }
+
+@media (max-width: 480px) {
+  .profile-field { grid-template-columns: 1fr; gap: 2px; }
+  .profile-field-label { font-size: 11.5px; }
+}
+
+/* ═══════════════════════════════════════════
+   SECURITY PAGE
+   ═══════════════════════════════════════════ */
+
+/* Form card */
+.security-form-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+
+.security-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ── 3 field ngang ──────────────────────────────────────────────── */
+
+.security-fields-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 700px) {
+  .security-fields-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Điều kiện mật khẩu: grid 2×2 ───────────────────────────────── */
+
+.pwd-hints-section {
+  padding: 4px 0;
+}
+
+.pwd-hints-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #64748b;
+  margin: 0 0 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.pwd-hints {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Dạng grid 2×2 */
+.pwd-hints--grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 20px;
+}
+
+.pwd-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #9ca3af;
+  transition: color 0.2s;
+}
+.pwd-hint i          { font-size: 13px; flex-shrink: 0; }
+.pwd-hint--ok        { color: #15803d; }
+.pwd-hint--ok i      { color: #22c55e; }
+
+/* ── Strength meter ─────────────────────────────────────────────── */
+
+.strength-meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.strength-bars {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+
+.strength-bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  transition: background 0.25s;
+}
+
+.strength-label {
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 68px;
+  text-align: right;
+  transition: color 0.25s;
+  white-space: nowrap;
+}
+
+/* ── Password toggle button ─────────────────────────────────────── */
+
+.pwd-toggle {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 0 12px;
+  font-size: 16px;
+  color: #94a3b8;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: color 0.15s;
+}
+.pwd-toggle:hover { color: #475569; }
+
+/* ── Match indicator ────────────────────────────────────────────── */
+
+.field-match {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  margin-top: 4px;
+  transition: color 0.2s;
+}
+.field-match i { font-size: 13px; }
+
+/* ── Form actions ───────────────────────────────────────────────── */
+
+.security-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+/* ── Tips card — phía dưới form, grid 3×2 ──────────────────────── */
+
+.security-tips-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 24px 28px;
+}
+
+/* Grid tự co giãn theo chiều rộng, tối thiểu 180px mỗi cột */
+.security-tips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px 24px;
+}
+
+@media (max-width: 400px) {
+  .security-tips-grid { grid-template-columns: 1fr; }
+}
+
+.security-tip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  color: #374151;
+  line-height: 1.5;
+}
+
+.security-tip-icon {
+  font-size: 15px;
+  color: #22c55e;
+  flex-shrink: 0;
+  margin-top: 1px;
+}

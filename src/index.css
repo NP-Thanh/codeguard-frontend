@@ -4,9 +4,14 @@
   padding: 0;
 }
 
+html, body {
+  height: 100%;
+  overflow: hidden; /* scroll xảy ra bên trong .main-area, không phải body */
+}
+
 body {
   font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-  background: #0d1b2a;
+  background: #f1f5f9;
   color: #0f172a;
   -webkit-font-smoothing: antialiased;
 }

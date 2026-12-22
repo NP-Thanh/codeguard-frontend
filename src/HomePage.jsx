@@ -1,5 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import "./HomePage.css";
+import ProfilePage from "./ProfilePage";
+import SecurityPage from "./SecurityPage";
+import "./ProfileSecurityPages.css";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -366,11 +369,25 @@ function RepoCard({ repo, onEdit, onDelete }) {
 // ── Sidebar ───────────────────────────────────────────────────────────────────
 
 function Sidebar({ open, onClose, activePage, onNavigate, username }) {
-  const navItems = [
-    { id: "home",     icon: "bi-house-door-fill",  label: "Home" },
-    { id: "profile",  icon: "bi-person-circle",    label: "Thông tin tài khoản" },
-    { id: "security", icon: "bi-shield-lock-fill", label: "Bảo mật" },
-  ];
+  const [securityOpen, setSecurityOpen] = useState(
+    activePage === "change-password" || activePage === "delete-account" || activePage === "security"
+  );
+
+  // Mở dropdown khi active page là sub-menu của security
+  useEffect(() => {
+    if (
+      activePage === "change-password" ||
+      activePage === "delete-account" ||
+      activePage === "security"
+    ) {
+      setSecurityOpen(true);
+    }
+  }, [activePage]);
+
+  const isSecurityActive =
+    activePage === "change-password" ||
+    activePage === "delete-account" ||
+    activePage === "security";
 
   return (
     <>
@@ -408,17 +425,59 @@ function Sidebar({ open, onClose, activePage, onNavigate, username }) {
         {/* Nav */}
         <nav className="sidebar-nav" aria-label="Điều hướng chính">
           <span className="sidebar-nav-label">Menu</span>
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              className={`sidebar-nav-item ${activePage === item.id ? "sidebar-nav-item--active" : ""}`}
-              onClick={() => onNavigate(item.id)}
-              aria-current={activePage === item.id ? "page" : undefined}
-            >
-              <i className={`bi ${item.icon}`} />
-              <span>{item.label}</span>
-            </button>
-          ))}
+
+          {/* Home */}
+          <button
+            className={`sidebar-nav-item ${activePage === "home" ? "sidebar-nav-item--active" : ""}`}
+            onClick={() => { onNavigate("home"); if (window.innerWidth < 768) onClose(); }}
+            aria-current={activePage === "home" ? "page" : undefined}
+          >
+            <i className="bi bi-house-door-fill" />
+            <span>Home</span>
+          </button>
+
+          {/* Profile */}
+          <button
+            className={`sidebar-nav-item ${activePage === "profile" ? "sidebar-nav-item--active" : ""}`}
+            onClick={() => { onNavigate("profile"); if (window.innerWidth < 768) onClose(); }}
+            aria-current={activePage === "profile" ? "page" : undefined}
+          >
+            <i className="bi bi-person-circle" />
+            <span>Thông tin tài khoản</span>
+          </button>
+
+          {/* Bảo mật — toggle dropdown */}
+          <button
+            className={`sidebar-nav-item sidebar-nav-item--parent ${isSecurityActive ? "sidebar-nav-item--active" : ""}`}
+            onClick={() => setSecurityOpen((v) => !v)}
+            aria-expanded={securityOpen}
+          >
+            <i className="bi bi-shield-lock-fill" />
+            <span>Bảo mật</span>
+            <i className={`bi ${securityOpen ? "bi-chevron-up" : "bi-chevron-down"} sidebar-chevron`} />
+          </button>
+
+          {/* Sub-menu */}
+          {securityOpen && (
+            <div className="sidebar-submenu">
+              <button
+                className={`sidebar-nav-item sidebar-nav-item--sub ${activePage === "change-password" ? "sidebar-nav-item--sub-active" : ""}`}
+                onClick={() => { onNavigate("change-password"); if (window.innerWidth < 768) onClose(); }}
+                aria-current={activePage === "change-password" ? "page" : undefined}
+              >
+                <i className="bi bi-key-fill" />
+                <span>Đổi mật khẩu</span>
+              </button>
+              <button
+                className={`sidebar-nav-item sidebar-nav-item--sub ${activePage === "delete-account" ? "sidebar-nav-item--sub-active" : ""}`}
+                onClick={() => { onNavigate("delete-account"); if (window.innerWidth < 768) onClose(); }}
+                aria-current={activePage === "delete-account" ? "page" : undefined}
+              >
+                <i className="bi bi-person-x-fill" />
+                <span>Xóa tài khoản</span>
+              </button>
+            </div>
+          )}
         </nav>
 
         {/* Logout */}
@@ -615,19 +674,16 @@ function HomePage({ loginData, onLogout }) {
 
   function renderContent() {
     if (activePage === "profile") {
-      return (
-        <PlaceholderPage
-          icon="bi-person-circle"
-          title="Thông tin tài khoản"
-          description="Tính năng đang được phát triển."
-        />
-      );
+      return <ProfilePage onLogout={onLogout} pushToast={pushToast} onNavigate={handleNavigate} />;
     }
-    if (activePage === "security") {
+    if (activePage === "change-password" || activePage === "security") {
+      return <SecurityPage onLogout={onLogout} pushToast={pushToast} />;
+    }
+    if (activePage === "delete-account") {
       return (
         <PlaceholderPage
-          icon="bi-shield-lock-fill"
-          title="Bảo mật"
+          icon="bi-person-x-fill"
+          title="Xóa tài khoản"
           description="Tính năng đang được phát triển."
         />
       );
